@@ -1,20 +1,11 @@
 from typing import List, Optional, Tuple
 
-from sqlalchemy import func, select, or_, delete
+from sqlalchemy import func, select, or_, delete, and_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from src.db.models import User, Recipe, Favorite
-
-
-# Internal placeholder for password hashing to be implemented in auth step
-def _hash_password(plain_password: str) -> str:
-    """
-    Placeholder hashing function.
-    In a future step, replace with passlib context (bcrypt) and verify functions.
-    """
-    # DO NOT use in production; this is just to allow DB creation flows for now.
-    return f"hashed::{plain_password}"
+from src.api.security import get_password_hash as _hash_password
 
 
 # -----------------------
@@ -95,20 +86,15 @@ def list_recipes(
     if q:
         like = f"%{q.lower()}%"
         # Use case-insensitive LIKE compatible across backends by lowering both sides
-        conditions.append(
-            or_(
-                func.lower(Recipe.title).like(like),
-                func.lower(Recipe.tags).like(like),
-            )
-        )
+        title_like = func.lower(Recipe.title).like(like)
+        tags_like = func.lower(Recipe.tags).like(like)
+        conditions.append(or_(title_like, tags_like))
     if owner_id is not None:
         conditions.append(Recipe.owner_id == owner_id)
 
     if conditions:
-        from sqlalchemy import and as sql_and
-
-        stmt = stmt.where(sql_and(*conditions))
-        count_stmt = count_stmt.where(sql_and(*conditions))
+        stmt = stmt.where(and_(*conditions))
+        count_stmt = count_stmt.where(and_(*conditions))
 
     total = db.scalar(count_stmt) or 0
     results = db.execute(stmt.order_by(Recipe.created_at.desc()).offset(skip).limit(limit)).scalars().all()

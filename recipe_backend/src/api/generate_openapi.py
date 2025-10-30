@@ -1,12 +1,13 @@
 import json
 import os
 
+# Import app after all routers are wired in main.py
 from src.api.main import app
 
-# Get the OpenAPI schema
+# Generate OpenAPI after app initialization
 openapi_schema = app.openapi()
 
-# Write to file
+# Write to interfaces/openapi.json
 output_dir = "interfaces"
 os.makedirs(output_dir, exist_ok=True)
 output_path = os.path.join(output_dir, "openapi.json")
