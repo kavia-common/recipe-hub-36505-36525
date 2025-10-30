@@ -14,7 +14,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 
 # PUBLIC_INTERFACE
-def get_db_dep() -> Depends:
+def get_db_dep() -> Depends:  # type: ignore[type-arg]
     """
     Provide a database session dependency.
 

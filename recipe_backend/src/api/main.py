@@ -22,16 +22,17 @@ app = FastAPI(
     openapi_tags=openapi_tags,
 )
 
-# CORS origins from env (comma-separated); fallback to '*'
-cors_origins = os.getenv("CORS_ORIGINS", "*")
-origins: List[str] = [o.strip() for o in cors_origins.split(",")] if cors_origins else ["*"]
+# CORS origins from env (comma-separated); fallback to 'http://localhost:3000' per requirements
+cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000")
+origins: List[str] = [o.strip() for o in cors_origins.split(",")] if cors_origins else ["http://localhost:3000"]
 
+# Ensure Authorization header is allowed for bearer auth
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
@@ -41,15 +42,28 @@ def on_startup() -> None:
     init_db()
 
 
-@app.get("/", tags=["health"], summary="Health Check", description="Simple health check endpoint returning a status message.")
-def health_check():
+from pydantic import BaseModel, Field
+
+class HealthStatus(BaseModel):
+    status: str = Field(..., description="Service status string")
+    service: str = Field(..., description="Service name")
+    version: str = Field(..., description="API version")
+
+@app.get(
+    "/",
+    tags=["health"],
+    summary="Health Check",
+    description="Simple health check endpoint returning a status message.",
+    response_model=HealthStatus,
+)
+def health_check() -> HealthStatus:
     """
     Health check endpoint.
 
     Returns:
-        JSON object containing a simple status message.
+        HealthStatus: Simple service status payload.
     """
-    return {"message": "Healthy"}
+    return HealthStatus(status="ok", service="recipe-backend", version="0.1.0")
 
 
 # Include API routers
