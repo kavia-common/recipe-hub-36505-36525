@@ -1,5 +1,10 @@
 # recipe-hub-36505-36525
 
+OpenAPI regeneration
+- After modifying routes, regenerate the OpenAPI file used by interfaces:
+  python -m src.api.generate_openapi
+- Output is written to: recipe_backend/interfaces/openapi.json
+
 Backend setup (FastAPI)
 1) Copy `recipe_backend/.env.example` to `recipe_backend/.env` and set:
    - SECRET_KEY

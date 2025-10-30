@@ -22,11 +22,11 @@ app = FastAPI(
     openapi_tags=openapi_tags,
 )
 
-# CORS origins from env (comma-separated); fallback to 'http://localhost:3000' per requirements
+# CORS origins from env (comma-separated); fallback to 'http://localhost:3000' per requirements.
+# Ensure Authorization and Content-Type headers are allowed for bearer auth and JSON.
 cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000")
 origins: List[str] = [o.strip() for o in cors_origins.split(",")] if cors_origins else ["http://localhost:3000"]
 
-# Ensure Authorization header is allowed for bearer auth
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,

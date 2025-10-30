@@ -10,7 +10,8 @@ from src.db.session import get_db
 from src.db.models import User
 
 # OAuth2 password flow using bearer token
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+# tokenUrl should be relative to API root without leading slash for accurate OpenAPI docs
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
 
 # PUBLIC_INTERFACE

@@ -1,0 +1,11 @@
+Note on previous operation:
+- An invalid edit path was attempted: recipe-hub-36505-36525/recipe_backend/recipe-hub-36505-36505-?INVALID
+- This was a no-op; no such file exists. All required updates are captured in:
+  - .env.example (backend)
+  - interfaces/openapi.json (updated spec)
+  - src/api/deps.py (tokenUrl fix for OAuth2PasswordBearer)
+  - src/api/generate_openapi.py (usage docstring)
+  - src/api/main.py (CORS comments; CORS configured to allow Authorization and Content-Type)
+  - README_SETUP.md (backend setup notes)
+  - recipe_frontend/.env.example (frontend base URL)
+  - README_FRONTEND_ENV.md (frontend env notes)
